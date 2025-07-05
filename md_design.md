@@ -94,27 +94,34 @@ COORDINATION: Provide complete API documentation with endpoints, request/respons
 
 
 ## Next JS Frontend
-Based on current codebase, let's make a cool game for children to practise their vacabulary by typing the wording
-but for now we can leave the acutally game part and focus on building the following
+I've manually tested the APIs, they already worked. Let's based on md_API_DOCUMENTATION.md, continue to make the frontend feature:
 
+STACK: nextjs (already in current folder), Tailwind CSS 3, Shadcn UI, Supabase client
 
-Authentication features:
-- Redo the current index page, use default Login/Signup page instead
+AUTHENTICATION FEATURES:
+
 - Login page using shadcn Form, Input, and Button components
 - Signup page with shadcn form components
-- Using firestore as the backend(as you can see currently we already have the users collection)
+- User context/state management using Supabase auth.users
 - Logout functionality in header using shadcn Button
-- Landing page with shadcn Card components for features
-- In Landing page we need 4 major cards:
+
+SUPABASE AUTH INTEGRATION:
+
+- Use Supabase auth.users table for user management (do NOT create custom users table)
+- Get user ID from auth.user() for all database operations
+- Handle auth state changes and user sessions
+- Implement proper auth guards for protected routes
+
+DASHBOARD AFTER LOGIN:
+- In DASHBOARD page we need 4 major cards:
 -- 1. book upload: through this card user can upload the book csv file
 -- 2. books index: list all books, and after hit the books, open this book in a nice popup to show the word list(currently it opens a new page, I don't want this behaviour any more)
 -- 3. ranking: this card show the ranking based on user's score, set up score db collections in firestore
 -- 4. games entry, use big icon button (not sure if we have such component in shadcn, if not, build fancy icon button in html e.g <div>)
 
 Styling:
-- Set Orbitron as the default font family in tailwind config
+- Set [Orbitron](https://fonts.google.com/?query=Orbitron) as the default font family in tailwind config
 - Light theme throughout using shadcn's light mode system
-- Orbitron font family
 - Use shadcn's design tokens for consistent spacing and colors
 - Professional game app aesthetic using shadcn components and html/css if needed
 - Clean, modern light theme (white/gray-50 backgournds, gray-900 text)

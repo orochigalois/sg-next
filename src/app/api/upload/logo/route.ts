@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
+import { createSupabaseAdmin } from '@/lib/supabase'
 import { getAuthContext, requireAuth } from '@/lib/auth'
 
 // Allowed file types
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(fileBuffer)
 
     // Upload to Supabase storage
+    const supabaseAdmin = createSupabaseAdmin()
     const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
       .from('logos')
       .upload(filePath, buffer, {

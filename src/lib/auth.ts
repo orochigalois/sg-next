@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken'
-import { supabaseAdmin } from './supabase'
+import { createSupabaseAdmin } from './supabase'
 
 export interface AuthContext {
   user?: {
@@ -20,6 +20,7 @@ export async function getAuthContext(request: Request): Promise<AuthContext> {
     const token = authHeader.substring(7)
     
     // Verify JWT token with Supabase
+    const supabaseAdmin = createSupabaseAdmin()
     const { data: { user }, error } = await supabaseAdmin.auth.getUser(token)
     
     if (error || !user) {

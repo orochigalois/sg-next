@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../supabase'
+import { createSupabaseAdmin } from '../supabase'
 import { AuthContext, requireAuth } from '../auth'
 import { Post } from '../supabase'
 
@@ -32,6 +32,7 @@ export const resolvers = {
         throw new Error('Access denied: You can only access your own posts')
       }
 
+      const supabaseAdmin = createSupabaseAdmin()
       const { data: posts, error } = await supabaseAdmin
         .from('posts')
         .select('*')
@@ -48,6 +49,7 @@ export const resolvers = {
     post: async (_: any, { id }: { id: string }, context: AuthContext) => {
       const user = requireAuth(context)
 
+      const supabaseAdmin = createSupabaseAdmin()
       const { data: post, error } = await supabaseAdmin
         .from('posts')
         .select('*')
@@ -71,6 +73,7 @@ export const resolvers = {
     createPost: async (_: any, { input }: { input: { title: string, content: string } }, context: AuthContext) => {
       const user = requireAuth(context)
 
+      const supabaseAdmin = createSupabaseAdmin()
       const { data: post, error } = await supabaseAdmin
         .from('posts')
         .insert([{
@@ -91,6 +94,7 @@ export const resolvers = {
     updatePost: async (_: any, { id, input }: { id: string, input: { title?: string, content?: string } }, context: AuthContext) => {
       const user = requireAuth(context)
 
+      const supabaseAdmin = createSupabaseAdmin()
       // First check if post exists and belongs to user
       const { data: existingPost, error: fetchError } = await supabaseAdmin
         .from('posts')
@@ -127,6 +131,7 @@ export const resolvers = {
     deletePost: async (_: any, { id }: { id: string }, context: AuthContext) => {
       const user = requireAuth(context)
 
+      const supabaseAdmin = createSupabaseAdmin()
       // First check if post exists and belongs to user
       const { data: existingPost, error: fetchError } = await supabaseAdmin
         .from('posts')
@@ -170,6 +175,7 @@ export const resolvers = {
         // 2. Upload to Supabase storage
         // 3. Return the public URL
         
+        const supabaseAdmin = createSupabaseAdmin()
         const { data, error } = await supabaseAdmin.storage
           .from('logos')
           .getPublicUrl(fileName)
