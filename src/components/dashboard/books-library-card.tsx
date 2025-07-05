@@ -1,46 +1,101 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { toast } from 'sonner';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { BookOpen, Calendar, FileText, Loader2, AlertCircle, Hash, RefreshCw, Trash } from 'lucide-react';
-import { usePosts } from '@/contexts/posts-context';
-import { useAuth } from '@/contexts/auth-context';
-import { ImageSearchModal } from './image-search-modal';
-import { parseVocabularyContent, VocabularyEntry } from '@/lib/graphql/client';
-import { VocabularyEntryComponent } from './vocabulary-entry';
-import { deletePost } from '@/lib/graphql/client';
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  BookOpen,
+  Calendar,
+  FileText,
+  Loader2,
+  AlertCircle,
+  Hash,
+  RefreshCw,
+  Trash,
+} from "lucide-react";
+import { usePosts } from "@/contexts/posts-context";
+import { useAuth } from "@/contexts/auth-context";
+import { ImageSearchModal } from "./image-search-modal";
+import {
+  parseVocabularyContent,
+  VocabularyEntry,
+  deletePost,
+  updatePost,
+} from "@/lib/graphql/client";
+import { VocabularyEntryComponent } from "./vocabulary-entry";
+
+interface PostVocabularyState {
+  [postId: string]: VocabularyEntry[];
+}
 
 export function BooksLibraryCard() {
   const { posts, loading, error, refreshPosts } = usePosts();
   const { session } = useAuth();
+  useEffect(() => {
+    if (!loading && posts.length > 0) {
+      const updatedMap: PostVocabularyState = {};
+      posts.forEach((post) => {
+        updatedMap[post.id] = parseVocabularyContent(post.content);
+      });
+      setVocabularyMap(updatedMap);
+    }
+  }, [loading, posts]);
 
   const [imageModalVisible, setImageModalVisible] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<{
     word: string;
     entry: VocabularyEntry;
+    postId: string;
   } | null>(null);
 
+  const [vocabularyMap, setVocabularyMap] = useState<PostVocabularyState>({});
+
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
-  const handleImageSelection = (url: string) => {
-    if (!selectedEntry) return;
+  const handleImageSelection = async (url: string) => {
+    if (!selectedEntry || !session?.access_token) return;
 
-    // Update image URL of the selected entry
-    selectedEntry.entry.image_url = url;
-    toast.success(`Image updated for "${selectedEntry.word}"`);
+    const { postId, entry } = selectedEntry;
+    const updated = [...(vocabularyMap[postId] || [])];
+    const index = updated.findIndex((e) => e.word === entry.word);
+
+    if (index !== -1) {
+      updated[index] = { ...updated[index], image_url: url };
+
+      // Update client state to reflect immediately
+      setVocabularyMap((prev) => ({ ...prev, [postId]: updated }));
+      toast.success(`Image updated for "${entry.word}"`);
+
+      // Persist to backend
+      try {
+        await updatePost(
+          postId,
+          { content: JSON.stringify(updated) },
+          session.access_token
+        );
+      } catch (err) {
+        toast.error("Failed to persist image update.");
+      }
+    }
+
     setImageModalVisible(false);
   };
 
-  const openImageModal = (entry: VocabularyEntry) => {
-    setSelectedEntry({ word: entry.word, entry });
+  const openImageModal = (entry: VocabularyEntry, postId: string) => {
+    setSelectedEntry({ word: entry.word, entry, postId });
     setImageModalVisible(true);
   };
 
@@ -51,11 +106,10 @@ export function BooksLibraryCard() {
     try {
       await deletePost(postId, token);
       refreshPosts();
-      toast.success('Post deleted successfully!');
+      toast.success("Post deleted successfully!");
     } catch (error) {
-      toast.error('Failed to delete post');
+      toast.error("Failed to delete post");
     }
-    console.log(`Delete post: ${postId}`);
   };
 
   return (
@@ -69,11 +123,14 @@ export function BooksLibraryCard() {
             <div className="flex-1">
               <div className="flex items-center space-x-2">
                 <CardTitle className="text-xl">Books Library</CardTitle>
-                {loading && <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" />}
+                {loading && (
+                  <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" />
+                )}
               </div>
               <CardDescription>
-                Browse and study your vocabulary books{' '}
-                {posts.length > 0 && `(${posts.length} book${posts.length === 1 ? '' : 's'})`}
+                Browse and study your vocabulary books{" "}
+                {posts.length > 0 &&
+                  `(${posts.length} book${posts.length === 1 ? "" : "s"})`}
               </CardDescription>
             </div>
           </div>
@@ -83,7 +140,9 @@ export function BooksLibraryCard() {
           {loading ? (
             <div className="flex items-center justify-center py-8 space-x-2">
               <Loader2 className="h-5 w-5 animate-spin" />
-              <span className="text-muted-foreground">Loading your books...</span>
+              <span className="text-muted-foreground">
+                Loading your books...
+              </span>
             </div>
           ) : error ? (
             <div className="flex items-center justify-center py-8 space-x-2 text-destructive">
@@ -94,14 +153,19 @@ export function BooksLibraryCard() {
             <div className="text-center py-8 text-muted-foreground">
               <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p className="text-lg font-medium mb-2">No books found</p>
-              <p className="text-sm">Upload your first vocabulary book to get started!</p>
+              <p className="text-sm">
+                Upload your first vocabulary book to get started!
+              </p>
             </div>
           ) : (
             posts.map((post) => {
-              const vocabulary = parseVocabularyContent(post.content);
+              const vocabulary = vocabularyMap[post.id] || [];
 
               return (
-                <div key={post.id} className="relative space-y-4 border border-muted rounded-lg p-4">
+                <div
+                  key={post.id}
+                  className="relative space-y-4 border border-muted rounded-lg p-4"
+                >
                   {/* Delete Button */}
                   <Button
                     variant="ghost"
@@ -114,7 +178,9 @@ export function BooksLibraryCard() {
 
                   {/* Book Header */}
                   <div className="space-y-1">
-                    <div className="text-lg font-semibold text-foreground">{post.title}</div>
+                    <div className="text-lg font-semibold text-foreground">
+                      {post.title}
+                    </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Hash className="w-4 h-4" />
@@ -130,12 +196,12 @@ export function BooksLibraryCard() {
                   {/* Vocabulary List */}
                   {vocabulary.length > 0 ? (
                     <div className="space-y-2">
-                      {vocabulary.map((entry: VocabularyEntry, index: number) => (
+                      {vocabulary.map((entry, index) => (
                         <VocabularyEntryComponent
                           key={index}
                           entry={entry}
                           index={index}
-                          onImageClick={() => openImageModal(entry)}
+                          onImageClick={() => openImageModal(entry, post.id)}
                         />
                       ))}
                     </div>
@@ -155,7 +221,7 @@ export function BooksLibraryCard() {
       <ImageSearchModal
         visible={imageModalVisible}
         onClose={() => setImageModalVisible(false)}
-        query={selectedEntry?.word || ''}
+        query={selectedEntry?.word || ""}
         onSelectImage={handleImageSelection}
       />
     </>

@@ -16,33 +16,39 @@ export interface VocabularyEntry {
   word_in_native_language: string;
   sentence: string;
   sentence_in_native_language: string;
+  image_url?: string;
 }
 
 // Determine API endpoint based on client vs server
 const endpoint =
   typeof window !== 'undefined'
     ? `${window.location.origin}/api/graphql`
-    : '/api/graphql'; // fallback for server use (if ever needed)
+    : '/api/graphql'; // fallback for server use
 
 // Default GraphQL client (unauthenticated)
 export const graphqlClient = new GraphQLClient(endpoint);
 
-// GraphQL queries
+// =====================
+// GraphQL Queries/Mutations
+// =====================
+
 export const DELETE_POST = gql`
   mutation DeletePost($id: String!) {
     deletePost(id: $id)
   }
 `;
 
-export async function deletePost(id: string, accessToken: string): Promise<void> {
-  const client = new GraphQLClient(endpoint, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+export const UPDATE_POST = gql`
+  mutation UpdatePost($id: String!, $input: UpdatePostInput!) {
+    updatePost(id: $id, input: $input) {
+      id
+      title
+      content
+      updated_at
+    }
+  }
+`;
 
-  await client.request(DELETE_POST, { id });
-}
 export const GET_POSTS = gql`
   query GetPosts($userId: String!) {
     posts(userId: $userId) {
@@ -54,6 +60,46 @@ export const GET_POSTS = gql`
     }
   }
 `;
+
+// =====================
+// Mutation Functions
+// =====================
+
+/**
+ * Delete post by ID
+ */
+export async function deletePost(id: string, accessToken: string): Promise<void> {
+  const client = new GraphQLClient(endpoint, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  await client.request(DELETE_POST, { id });
+}
+
+/**
+ * Update post by ID
+ * Provide only the fields you want to update (title or content)
+ */
+export async function updatePost(
+  id: string,
+  input: { title?: string; content?: string },
+  accessToken: string
+): Promise<Post> {
+  const client = new GraphQLClient(endpoint, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  const data = await client.request<{ updatePost: Post }>(UPDATE_POST, { id, input });
+  return data.updatePost;
+}
+
+// =====================
+// Data Parsers
+// =====================
 
 /**
  * Fetch posts for the authenticated user
