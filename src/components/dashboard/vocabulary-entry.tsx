@@ -6,9 +6,10 @@ import { VocabularyEntry } from '@/lib/graphql/client';
 interface VocabularyEntryProps {
   entry: VocabularyEntry;
   index: number;
+  onImageClick?: () => void;
 }
 
-export function VocabularyEntryComponent({ entry, index }: VocabularyEntryProps) {
+export function VocabularyEntryComponent({ entry, index, onImageClick }: VocabularyEntryProps) {
   return (
     <Card className="mb-3">
       <CardContent className="p-4 space-y-3">
@@ -46,15 +47,22 @@ export function VocabularyEntryComponent({ entry, index }: VocabularyEntryProps)
             </div>
           </div>
 
-          {/* Right side: Image */}
+          {/* Right side: Clickable Image */}
           {entry.image_url && (
-            <div className="flex-shrink-0">
+            <div
+              className="flex-shrink-0 cursor-pointer group relative"
+              onClick={onImageClick}
+              title="Click to change image"
+            >
               <img
                 src={entry.image_url}
                 alt={entry.word}
-                className="w-36 h-36 object-cover rounded-md border"
+                className="w-36 h-36 object-cover rounded-md border group-hover:opacity-80 transition"
                 loading="lazy"
               />
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 text-white text-sm rounded-md transition">
+                Change Image
+              </div>
             </div>
           )}
         </div>

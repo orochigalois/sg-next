@@ -27,7 +27,22 @@ const endpoint =
 // Default GraphQL client (unauthenticated)
 export const graphqlClient = new GraphQLClient(endpoint);
 
-// GraphQL query
+// GraphQL queries
+export const DELETE_POST = gql`
+  mutation DeletePost($id: String!) {
+    deletePost(id: $id)
+  }
+`;
+
+export async function deletePost(id: string, accessToken: string): Promise<void> {
+  const client = new GraphQLClient(endpoint, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  await client.request(DELETE_POST, { id });
+}
 export const GET_POSTS = gql`
   query GetPosts($userId: String!) {
     posts(userId: $userId) {

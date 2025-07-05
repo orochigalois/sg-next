@@ -184,3 +184,15 @@ Hit 'Upload Book' button, currently I need to manually refresh the page to show 
 
 - this image is searched by custom search google api e.g.
 'https://www.googleapis.com/customsearch/v1?start=1&num=1&key=AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors&cx=005357025438319005378:47442hllu9g&searchType=image&imgSize=large&q='+word
+
+## 4.
+
+In books-library-card.tsx
+
+- add a delete icon for each post card on the right, top corner
+- hit delete icon will call graphQL remove this post from db, e.g. call Mutation.deletePost
+- in each word card, click the image will popup a fancy modal, on which includes 9 images by using the customsearch api, e.g.
+https://www.googleapis.com/customsearch/v1?start=1&num=9&key=AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors&cx=005357025438319005378:47442hllu9g&searchType=image&imgSize=large&q=word
+- on the modal, we need pagination feature, for example, hit next page will load next 9 images
+- we need add a fancy hover effect on each image
+- select one image will update the post content accordingly (by updating the serialized Json with the new image url ) e.g. call Mutation.updatePost
