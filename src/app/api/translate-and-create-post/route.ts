@@ -13,11 +13,28 @@ interface ParsedRecord {
   sentence: string;
 }
 
-/**
- * Parses a CSV string with lines in format: "word,sentence"
- * Returns an array of { word, sentence } objects
- * Throws if the format is invalid
- */
+// 🔍 Google Custom Search config
+const GOOGLE_API_KEY = 'AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors';
+const CUSTOM_SEARCH_CX = '005357025438319005378:47442hllu9g';
+
+// 🔍 Fetch image from Google Custom Search
+async function fetchImageUrl(word: string): Promise<string | null> {
+  const url = `https://www.googleapis.com/customsearch/v1?start=1&num=1&key=${GOOGLE_API_KEY}&cx=${CUSTOM_SEARCH_CX}&searchType=image&imgSize=large&q=${encodeURIComponent(word)}`;
+
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+
+    if (json.items && json.items.length > 0) {
+      return json.items[0].link;
+    }
+  } catch (err) {
+    console.error(`Error fetching image for word "${word}":`, err);
+  }
+
+  return null;
+}
+
 function parseCSV(csv: string): ParsedRecord[] {
   const lines = csv.split('\n').filter(line => line.trim() !== '');
   const records: ParsedRecord[] = [];
@@ -43,11 +60,9 @@ async function translateText(text: string | string[], targetLanguage: string = '
 
 export async function POST(request: NextRequest) {
   try {
-    // Auth check
     const authContext = await getAuthContext(request);
     const user = requireAuth(authContext);
 
-    // Read file from formData
     const formData = await request.formData();
     const file = formData.get('file') as File;
 
@@ -63,27 +78,26 @@ export async function POST(request: NextRequest) {
     const fileName = file.name;
     const fileContent = await file.text();
 
-    // Parse and validate CSV
     const records = parseCSV(fileContent);
-
     const words = records.map(r => r.word);
     const sentences = records.map(r => r.sentence);
 
-    // Translate both columns in parallel
     const [translatedWords, translatedSentences] = await Promise.all([
       translateText(words),
       translateText(sentences)
     ]);
 
-    // Compose final structured content
+    // 👇 Fetch images in parallel
+    const imageUrls = await Promise.all(words.map(fetchImageUrl));
+
     const content = records.map((record, index) => ({
       word: record.word,
       word_in_native_language: translatedWords[index],
+      image_url: imageUrls[index],
       sentence: record.sentence,
       sentence_in_native_language: translatedSentences[index],
     }));
 
-    // Call GraphQL mutation
     const client = new GraphQLClient(new URL('/api/graphql', request.url).toString(), {
       headers: {
         Authorization: request.headers.get('Authorization') || '',
