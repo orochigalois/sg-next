@@ -1,10 +1,22 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { BookOpen, FileText } from 'lucide-react';
+import { BookOpen, Calendar, FileText, Loader2, AlertCircle, Hash } from 'lucide-react';
+import { usePosts } from '@/hooks/use-posts';
+import { parseVocabularyContent, VocabularyEntry } from '@/lib/graphql/client';
+import { VocabularyEntryComponent } from './vocabulary-entry';
 
 export function BooksLibraryCard() {
+  const { posts, loading, error } = usePosts();
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
   return (
     <Card className="hover:shadow-lg transition-shadow">
       <CardHeader>
@@ -20,34 +32,62 @@ export function BooksLibraryCard() {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <Dialog>
-          <DialogTrigger asChild>
-            <div className="space-y-4 cursor-pointer">
-              <div className="bg-gray-50 p-4 rounded-lg border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors">
-                <div className="flex items-center justify-center space-x-2 text-gray-600">
-                  <FileText className="h-5 w-5" />
-                  <span>View Your Books</span>
+
+      <CardContent className="space-y-6">
+        {loading ? (
+          <div className="flex items-center justify-center py-8 space-x-2">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            <span className="text-muted-foreground">Loading your books...</span>
+          </div>
+        ) : error ? (
+          <div className="flex items-center justify-center py-8 space-x-2 text-destructive">
+            <AlertCircle className="h-5 w-5" />
+            <span>Failed to load books: {error}</span>
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p className="text-lg font-medium mb-2">No books found</p>
+            <p className="text-sm">Upload your first vocabulary book to get started!</p>
+          </div>
+        ) : (
+          posts.map((post) => {
+            const vocabulary = parseVocabularyContent(post.content);
+
+            return (
+              <div key={post.id} className="space-y-4 border border-muted rounded-lg p-4">
+                {/* Book Header */}
+                <div className="space-y-1">
+                  <div className="text-lg font-semibold text-foreground">{post.title}</div>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Hash className="w-4 h-4" />
+                      {vocabulary.length} entries
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      Created {formatDate(post.created_at)}
+                    </div>
+                  </div>
                 </div>
+
+                {/* Vocabulary List */}
+                {vocabulary.length > 0 ? (
+                  <div className="space-y-2">
+                    {vocabulary.map((entry: VocabularyEntry, index: number) => (
+                      <VocabularyEntryComponent key={index} entry={entry} index={index} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-4 text-muted-foreground border rounded-md bg-muted/50">
+                    <FileText className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                    <p>No vocabulary entries found in this book.</p>
+                  </div>
+                )}
               </div>
-            </div>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Your Book Library</DialogTitle>
-              <DialogDescription>
-                Click on any book to view its word list
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {/* TODO: Fetch and display actual books */}
-              <div className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                <div className="font-medium">Sample Vocabulary Book</div>
-                <div className="text-sm text-gray-600">250 words • Last updated: Today</div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+            );
+          })
+        )}
       </CardContent>
     </Card>
   );

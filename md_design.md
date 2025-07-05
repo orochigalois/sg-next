@@ -167,3 +167,18 @@ girl,good girl
 DELIVERABLE:
 - upload file in dashboard, in supafire sg-next db, we'll see there is a new row created in posts table
 - have desired serialized JSON in the content field 
+
+
+## 2. Books Library list
+
+Complete book library card feature in dashboard (books-library-card.tsx)
+
+- List all posts owned by the current user by calling the graphQL posts query
+- in each posts list all word + sentence + dummy image
+- Use shadcn's design tokens for consistent spacing and colors
+
+
+
+
+- this image is searched by custom search google api e.g.
+'https://www.googleapis.com/customsearch/v1?start=1&num=1&key=AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors&cx=005357025438319005378:47442hllu9g&searchType=image&imgSize=large&q='+word
