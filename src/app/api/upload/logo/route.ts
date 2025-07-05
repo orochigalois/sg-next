@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     // Upload to Supabase storage
     const supabaseAdmin = createSupabaseAdmin()
     const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
-      .from('logos')
+      .from('player-logos')
       .upload(filePath, buffer, {
         contentType: file.type,
         upsert: true
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
 
     // Get public URL
     const { data: urlData } = supabaseAdmin.storage
-      .from('logos')
+      .from('player-logos')
       .getPublicUrl(filePath)
 
     return NextResponse.json({
