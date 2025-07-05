@@ -178,7 +178,9 @@ Complete book library card feature in dashboard (books-library-card.tsx)
 - Use shadcn's design tokens for consistent spacing and colors
 
 
+## 3. 
 
+Hit 'Upload Book' button, currently I need to manually refresh the page to show the new post in the Books Library section, can we automatically see the new post
 
 - this image is searched by custom search google api e.g.
 'https://www.googleapis.com/customsearch/v1?start=1&num=1&key=AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors&cx=005357025438319005378:47442hllu9g&searchType=image&imgSize=large&q='+word

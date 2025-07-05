@@ -1,8 +1,8 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, Calendar, FileText, Loader2, AlertCircle, Hash } from 'lucide-react';
-import { usePosts } from '@/hooks/use-posts';
+import { BookOpen, Calendar, FileText, Loader2, AlertCircle, Hash, RefreshCw } from 'lucide-react';
+import { usePosts } from '@/contexts/posts-context';
 import { parseVocabularyContent, VocabularyEntry } from '@/lib/graphql/client';
 import { VocabularyEntryComponent } from './vocabulary-entry';
 
@@ -24,10 +24,15 @@ export function BooksLibraryCard() {
           <div className="p-2 bg-green-100 rounded-lg">
             <BookOpen className="h-6 w-6 text-green-600" />
           </div>
-          <div>
-            <CardTitle className="text-xl">Books Library</CardTitle>
+          <div className="flex-1">
+            <div className="flex items-center space-x-2">
+              <CardTitle className="text-xl">Books Library</CardTitle>
+              {loading && (
+                <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" />
+              )}
+            </div>
             <CardDescription>
-              Browse and study your vocabulary books
+              Browse and study your vocabulary books {posts.length > 0 && `(${posts.length} book${posts.length === 1 ? '' : 's'})`}
             </CardDescription>
           </div>
         </div>

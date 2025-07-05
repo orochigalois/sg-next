@@ -8,12 +8,15 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Upload } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
+import { usePosts } from '@/contexts/posts-context';
 
 export function BookUploadCard() {
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { session } = useAuth(); 
+  const { session } = useAuth();
+  const { refreshPosts } = usePosts();
+  
   const handleFileUpload = async () => {
     if (!uploadFile) {
       toast.error('Please select a file to upload');
@@ -48,6 +51,9 @@ export function BookUploadCard() {
 
       toast.success('Book uploaded successfully!');
       setUploadFile(null);
+      
+      // Refresh the posts list to show the new book immediately
+      await refreshPosts();
     } catch (error: any) {
       toast.error(error.message || 'Failed to upload book');
     } finally {
@@ -87,7 +93,7 @@ export function BookUploadCard() {
           disabled={!uploadFile || loading}
           className="w-full"
         >
-          {loading ? 'Uploading...' : 'Upload Book'}
+          {loading ? 'Uploading & Processing...' : 'Upload Book'}
         </Button>
       </CardContent>
     </Card>
