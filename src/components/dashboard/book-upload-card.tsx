@@ -7,28 +7,54 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Upload } from 'lucide-react';
+import { useAuth } from '@/contexts/auth-context';
 
 export function BookUploadCard() {
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const { session } = useAuth(); 
   const handleFileUpload = async () => {
     if (!uploadFile) {
       toast.error('Please select a file to upload');
       return;
     }
 
+    const allowedTypes = ['text/csv', 'text/plain'];
+    if (!allowedTypes.includes(uploadFile.type)) {
+      toast.error('Invalid file type. Only CSV and TXT are allowed.');
+      return;
+    }
+
     setLoading(true);
     try {
-      // TODO: Implement file upload to backend
+      const formData = new FormData();
+      formData.append('file', uploadFile);
+
+      const token = session?.access_token;
+
+      const response = await fetch('/api/translate-and-create-post', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` })
+        }
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to upload book');
+      }
+
       toast.success('Book uploaded successfully!');
       setUploadFile(null);
-    } catch {
-      toast.error('Failed to upload book');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to upload book');
     } finally {
       setLoading(false);
     }
   };
+
 
   return (
     <Card className="hover:shadow-lg transition-shadow">

@@ -129,3 +129,41 @@ Styling:
 
 Deliverable: Working authentication flow with clean shadcn UI components in light theme. Should be abel to demo signup/login/logout cycle with a basic app shell using shadcn navigation components.
 
+## 1. upload csv file
+
+Complete the upload book card feature in dashboard
+
+- Validate file types (CSV, TXT)
+- The csv format will be like this sample
+word,sentence
+...
+for example:
+```
+what,what is a test
+girl,good girl 
+```
+
+- upload the file successfully will call the graphQL CreatePost endpoint
+- the title will be the full filename of the uploaded file, e.g. wordbook.csv
+- the content will be a serialized JSON string, for example, the above sample will general a serialized JSON like
+[
+    {
+        "word": "what",
+        "word_in_native_language": "什么",
+        "sentence": "what is a test",
+        "sentence_in_native_language": "什么是测试"
+    },
+    {
+        "word": "girl",
+        "word_in_native_language": "女孩",
+        "sentence": "good girl",
+        "sentence_in_native_language": "好女孩"
+    }
+]
+
+- please note we have word_in_native_language and sentence_in_native_language in the structure, these 2 fields we'll need to call Google Cloud Translate API first, then get the translation
+
+
+DELIVERABLE:
+- upload file in dashboard, in supafire sg-next db, we'll see there is a new row created in posts table
+- have desired serialized JSON in the content field 
