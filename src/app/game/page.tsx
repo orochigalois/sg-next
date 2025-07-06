@@ -16,12 +16,11 @@ export default function GamePage() {
 
   return (
     <>
-      <FireworksLauncher />
-      {/* {started && options ? (
+      {started && options ? (
         <GameDictation options={options} />
       ) : (
         <GameStaging onStart={handleStart} />
-      )} */}
+      )}
     </>
   );
 }

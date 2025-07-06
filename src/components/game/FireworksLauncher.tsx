@@ -35,7 +35,7 @@ export default function FireworksLauncher() {
     setTimeout(() => {
       clearInterval(interval);
       engine.stop();
-    }, 10000); // stop after 10 seconds
+    }, 100000); // stop after 10 seconds
   };
 
   return <></>;

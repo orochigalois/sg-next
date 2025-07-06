@@ -76,19 +76,23 @@ npm run test-api
 ## Key Features
 
 ### Authentication
+
 All protected endpoints require JWT tokens from Supabase authentication.
 
 ### Post Management
+
 - Create, read, update, delete posts
 - User-scoped access with RLS
 - Automatic timestamps
 
 ### File Upload
+
 - Secure logo uploads to Supabase Storage
 - File type and size validation
 - Automatic file naming
 
 ### Security
+
 - Row Level Security (RLS)
 - JWT token validation
 - User data isolation
@@ -97,6 +101,7 @@ All protected endpoints require JWT tokens from Supabase authentication.
 ## Documentation
 
 See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for:
+
 - Complete API reference
 - GraphQL schema
 - Request/response examples
@@ -132,3 +137,7 @@ This tests all endpoints and ensures the API is working correctly.
 ## Frontend Integration
 
 The API is designed to work seamlessly with React/Next.js frontends using Apollo Client. See the documentation for setup examples and usage patterns.
+
+## TODO
+
+remove useless image URL in next.config.ts

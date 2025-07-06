@@ -34,9 +34,10 @@ export default function GameDictation({ options }: Props) {
   const [correctMatrix, setCorrectMatrix] = useState<boolean[][]>([]);
 
   const entry = mockData[index];
+
   const maskedSentence = entry.sentence.replace(
     new RegExp(entry.word, "gi"),
-    "_____"
+    "_".repeat(entry.word.length)
   );
 
   // Initialize correctMatrix on first render
