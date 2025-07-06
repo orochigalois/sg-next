@@ -141,3 +141,11 @@ The API is designed to work seamlessly with React/Next.js frontends using Apollo
 ## TODO
 
 remove useless image URL in next.config.ts
+
+- unit tests
+- responsive
+- a11y
+- e2e tests (TBD)
+- document
+- DB schema
+- Postman collection

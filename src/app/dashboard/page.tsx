@@ -31,22 +31,22 @@ export default function DashboardPage() {
           <div className="min-h-screen bg-gray-50">
             {/* Header */}
             <header className="bg-white shadow-sm border-b">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-center h-16">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-0">
                   <h1 className="text-2xl font-bold text-gray-900">
                     SG-Next Dashboard
                   </h1>
-                  <div className="flex items-center space-x-4">
-                    <span className="text-sm text-gray-600">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-2 sm:space-y-0 text-sm text-gray-600">
+                    <span className="text-center sm:text-left break-words">
                       Welcome, {user?.email}
                     </span>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={handleLogout}
-                      className="flex items-center space-x-2"
+                      className="flex items-center justify-center"
                     >
-                      <LogOut className="h-4 w-4" />
+                      <LogOut className="h-4 w-4 mr-1" />
                       <span>Logout</span>
                     </Button>
                   </div>
