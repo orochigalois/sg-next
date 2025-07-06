@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "SG-Next Player APIs",
+    "description": "GraphQL APIs for managing player scores and data",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "YOUR_SUPABASE_ACCESS_TOKEN",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"query { health { status timestamp routes } }\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Get All Players",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"query GetAllPlayers { players { id user_id score sg_word_or_sentence sg_your_native_language created_at updated_at } }\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Get Player by ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"query GetPlayer($id: String!) { player(id: $id) { id user_id score logo_url sg_word_or_sentence sg_your_native_language sg_tts created_at updated_at } }\",\n  \"variables\": {\n    \"id\": \"REPLACE_WITH_ACTUAL_PLAYER_ID\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Get Player by User ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"query GetPlayerByUserId($userId: String!) { playerByUserId(userId: $userId) { id user_id score sg_word_or_sentence sg_your_native_language created_at updated_at } }\",\n  \"variables\": {\n    \"userId\": \"REPLACE_WITH_ACTUAL_USER_ID\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Create Player",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"mutation CreatePlayer($input: CreatePlayerInput!) { createPlayer(input: $input) { id user_id score sg_word_or_sentence sg_your_native_language sg_tts created_at } }\",\n  \"variables\": {\n    \"input\": {\n      \"sg_word_or_sentence\": \"word\",\n      \"sg_your_native_language\": \"zh\",\n      \"sg_tts\": \"google\"\n    }\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Update Player Score",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"mutation UpdatePlayerScore($id: String!, $score: Int!) { updatePlayerScore(id: $id, score: $score) { id user_id score updated_at } }\",\n  \"variables\": {\n    \"id\": \"REPLACE_WITH_ACTUAL_PLAYER_ID\",\n    \"score\": 1500\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Update Player (General)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"mutation UpdatePlayer($id: String!, $input: UpdatePlayerInput!) { updatePlayer(id: $id, input: $input) { id user_id score sg_word_or_sentence sg_your_native_language updated_at } }\",\n  \"variables\": {\n    \"id\": \"REPLACE_WITH_ACTUAL_PLAYER_ID\",\n    \"input\": {\n      \"score\": 2000,\n      \"sg_word_or_sentence\": \"sentence\",\n      \"sg_your_native_language\": \"en\"\n    }\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    },
+    {
+      "name": "Delete Player",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"mutation DeletePlayer($id: String!) { deletePlayer(id: $id) }\",\n  \"variables\": {\n    \"id\": \"REPLACE_WITH_ACTUAL_PLAYER_ID\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/graphql",
+          "host": ["{{base_url}}"],
+          "path": ["api", "graphql"]
+        }
+      }
+    }
+  ]
+}

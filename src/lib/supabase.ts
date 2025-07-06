@@ -46,3 +46,19 @@ export interface User {
   email: string
   created_at: string
 }
+
+export interface Player {
+  id: string
+  user_id: string
+  logo_url?: string
+  sg_word_or_sentence: string
+  sg_current_sentence_post_id_for_REST_API?: string
+  sg_current_word_post_id_for_REST_API?: string
+  sg_your_native_language: string
+  sg_tts: string
+  sg_current_post?: string
+  sg_user_token?: string
+  score: number
+  created_at: string
+  updated_at: string
+}

@@ -1,6 +1,6 @@
 import { createSupabaseAdmin } from '../supabase'
 import { AuthContext, requireAuth } from '../auth'
-import { Post } from '../supabase'
+import { Post, Player } from '../supabase'
 
 export const resolvers = {
   Query: {
@@ -17,9 +17,16 @@ export const resolvers = {
         'Query.health',
         'Query.posts',
         'Query.post',
+        'Query.players',
+        'Query.player',
+        'Query.playerByUserId',
         'Mutation.createPost',
         'Mutation.updatePost',
         'Mutation.deletePost',
+        'Mutation.createPlayer',
+        'Mutation.updatePlayer',
+        'Mutation.updatePlayerScore',
+        'Mutation.deletePlayer',
         'Mutation.uploadLogo'
       ]
     }),
@@ -66,6 +73,57 @@ export const resolvers = {
       }
 
       return post
+    },
+
+    // Player queries
+    players: async (_: any, {}: {}, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      const { data: players, error } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .order('score', { ascending: false })
+
+      if (error) {
+        throw new Error(`Failed to fetch players: ${error.message}`)
+      }
+
+      return players || []
+    },
+
+    player: async (_: any, { id }: { id: string }, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      const { data: player, error } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .eq('id', id)
+        .single()
+
+      if (error) {
+        throw new Error(`Failed to fetch player: ${error.message}`)
+      }
+
+      return player
+    },
+
+    playerByUserId: async (_: any, { userId }: { userId: string }, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      const { data: player, error } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .eq('user_id', userId)
+        .single()
+
+      if (error) {
+        throw new Error(`Failed to fetch player: ${error.message}`)
+      }
+
+      return player
     }
   },
 
@@ -154,6 +212,143 @@ export const resolvers = {
 
       if (error) {
         throw new Error(`Failed to delete post: ${error.message}`)
+      }
+
+      return true
+    },
+
+    // Player mutations
+    createPlayer: async (_: any, { input }: { input: any }, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      const { data: player, error } = await supabaseAdmin
+        .from('players')
+        .insert([{
+          user_id: user.id,
+          logo_url: input.logo_url,
+          sg_word_or_sentence: input.sg_word_or_sentence || 'word',
+          sg_current_sentence_post_id_for_REST_API: input.sg_current_sentence_post_id_for_REST_API,
+          sg_current_word_post_id_for_REST_API: input.sg_current_word_post_id_for_REST_API,
+          sg_your_native_language: input.sg_your_native_language || 'zh',
+          sg_tts: input.sg_tts || 'google',
+          sg_current_post: input.sg_current_post,
+          sg_user_token: input.sg_user_token,
+          score: 0
+        }])
+        .select()
+        .single()
+
+      if (error) {
+        throw new Error(`Failed to create player: ${error.message}`)
+      }
+
+      return player
+    },
+
+    updatePlayer: async (_: any, { id, input }: { id: string, input: any }, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      
+      // First check if player exists and belongs to user (or allow admin access)
+      const { data: existingPlayer, error: fetchError } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .eq('id', id)
+        .single()
+
+      if (fetchError || !existingPlayer) {
+        throw new Error('Player not found')
+      }
+
+      // Allow users to update their own player or any player (for admin purposes)
+      // You can add more strict access control here if needed
+
+      const updateData: any = { updated_at: new Date().toISOString() }
+      if (input.logo_url !== undefined) updateData.logo_url = input.logo_url
+      if (input.sg_word_or_sentence !== undefined) updateData.sg_word_or_sentence = input.sg_word_or_sentence
+      if (input.sg_current_sentence_post_id_for_REST_API !== undefined) updateData.sg_current_sentence_post_id_for_REST_API = input.sg_current_sentence_post_id_for_REST_API
+      if (input.sg_current_word_post_id_for_REST_API !== undefined) updateData.sg_current_word_post_id_for_REST_API = input.sg_current_word_post_id_for_REST_API
+      if (input.sg_your_native_language !== undefined) updateData.sg_your_native_language = input.sg_your_native_language
+      if (input.sg_tts !== undefined) updateData.sg_tts = input.sg_tts
+      if (input.sg_current_post !== undefined) updateData.sg_current_post = input.sg_current_post
+      if (input.sg_user_token !== undefined) updateData.sg_user_token = input.sg_user_token
+      if (input.score !== undefined) updateData.score = input.score
+
+      const { data: player, error } = await supabaseAdmin
+        .from('players')
+        .update(updateData)
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error) {
+        throw new Error(`Failed to update player: ${error.message}`)
+      }
+
+      return player
+    },
+
+    updatePlayerScore: async (_: any, { id, score }: { id: string, score: number }, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      
+      // First check if player exists
+      const { data: existingPlayer, error: fetchError } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .eq('id', id)
+        .single()
+
+      if (fetchError || !existingPlayer) {
+        throw new Error('Player not found')
+      }
+
+      const { data: player, error } = await supabaseAdmin
+        .from('players')
+        .update({ 
+          score: score,
+          updated_at: new Date().toISOString() 
+        })
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error) {
+        throw new Error(`Failed to update player score: ${error.message}`)
+      }
+
+      return player
+    },
+
+    deletePlayer: async (_: any, { id }: { id: string }, context: AuthContext) => {
+      const user = requireAuth(context)
+
+      const supabaseAdmin = createSupabaseAdmin()
+      
+      // First check if player exists
+      const { data: existingPlayer, error: fetchError } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .eq('id', id)
+        .single()
+
+      if (fetchError || !existingPlayer) {
+        throw new Error('Player not found')
+      }
+
+      // Allow users to delete their own player or any player (for admin purposes)
+      // You can add more strict access control here if needed
+
+      const { error } = await supabaseAdmin
+        .from('players')
+        .delete()
+        .eq('id', id)
+
+      if (error) {
+        throw new Error(`Failed to delete player: ${error.message}`)
       }
 
       return true

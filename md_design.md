@@ -200,3 +200,18 @@ In books-library-card.tsx
 - on Dashboard > Vocabulary Games section, hit Start Playing button, with launch the game, with the select post data above, if not post selected, warn the user
 
 DELIVERABLE: can choose any post and use its data to play the game
+
+## 6.
+
+update SUPABASE CONFIGURATION with Supabase AI
+add one column to players table:
+score (integer, not null, default 0)
+
+## 7.
+
+add graphQL code so we can query / update player's score
+DELIVERABLE: we can query / update any player's score in player table, show me how can I test them in postman
+
+Complete game score Leaderboard feature
+
+- after a user finish all words (e.g. after call onFireworks();),

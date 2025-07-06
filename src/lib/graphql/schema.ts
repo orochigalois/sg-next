@@ -16,6 +16,22 @@ export const typeDefs = gql`
     updated_at: String!
   }
 
+  type Player {
+    id: ID!
+    user_id: String!
+    logo_url: String
+    sg_word_or_sentence: String!
+    sg_current_sentence_post_id_for_REST_API: String
+    sg_current_word_post_id_for_REST_API: String
+    sg_your_native_language: String!
+    sg_tts: String!
+    sg_current_post: String
+    sg_user_token: String
+    score: Int!
+    created_at: String!
+    updated_at: String!
+  }
+
   type UploadResponse {
     url: String!
     message: String!
@@ -42,6 +58,29 @@ export const typeDefs = gql`
     content: String
   }
 
+  input CreatePlayerInput {
+    logo_url: String
+    sg_word_or_sentence: String
+    sg_current_sentence_post_id_for_REST_API: String
+    sg_current_word_post_id_for_REST_API: String
+    sg_your_native_language: String
+    sg_tts: String
+    sg_current_post: String
+    sg_user_token: String
+  }
+
+  input UpdatePlayerInput {
+    logo_url: String
+    sg_word_or_sentence: String
+    sg_current_sentence_post_id_for_REST_API: String
+    sg_current_word_post_id_for_REST_API: String
+    sg_your_native_language: String
+    sg_tts: String
+    sg_current_post: String
+    sg_user_token: String
+    score: Int
+  }
+
   type Query {
     # Welcome and health endpoints
     welcome: WelcomeMessage!
@@ -50,6 +89,11 @@ export const typeDefs = gql`
     # Post queries
     posts(userId: String!): [Post!]!
     post(id: String!): Post
+    
+    # Player queries
+    players: [Player!]!
+    player(id: String!): Player
+    playerByUserId(userId: String!): Player
   }
 
   type Mutation {
@@ -57,6 +101,12 @@ export const typeDefs = gql`
     createPost(input: CreatePostInput!): Post!
     updatePost(id: String!, input: UpdatePostInput!): Post!
     deletePost(id: String!): Boolean!
+    
+    # Player mutations
+    createPlayer(input: CreatePlayerInput!): Player!
+    updatePlayer(id: String!, input: UpdatePlayerInput!): Player!
+    updatePlayerScore(id: String!, score: Int!): Player!
+    deletePlayer(id: String!): Boolean!
     
     # File upload
     uploadLogo(file: Upload!): UploadResponse!
