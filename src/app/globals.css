@@ -128,3 +128,11 @@
 .font-nixie {
   font-family: 'Nixie One', cursive;
 }
+
+canvas {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 9999999;
+}

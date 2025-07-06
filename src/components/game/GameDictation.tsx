@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GameOptions } from "./GameStaging";
 import Image from "next/image";
-import { play_typewriter_sound } from "@/lib/utils";
+import { play_typewriter_sound, play_error_sound } from "@/lib/utils";
 
 interface Props {
   options: GameOptions;
@@ -22,7 +22,7 @@ const mockData = [
     sentence: "She eats an apple every day.",
     translation: "苹果",
     image_url:
-      "https://static.wixstatic.com/media/e0fbb7_4d2d7bdde9e942048cf365dbb38d1fde~mv2.jpg/v1/fill/w_568,h_384,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/e0fbb7_4d2d7bdde9e942048cf365dbb38d1fde~mv2.jpg",
+      "https://static.wixstatic.com/media/e0fbb7_4d2d7bdde9e942048cf365dbb38d1fde~mv2.jpg",
   },
 ];
 
@@ -31,7 +31,7 @@ export default function GameDictation({ options }: Props) {
   const [score, setScore] = useState(0);
   const [errors, setErrors] = useState(0);
   const [hintLeft, setHintLeft] = useState(3);
-  const [correctMatrix, setCorrectMatrix] = ???
+  const [correctMatrix, setCorrectMatrix] = useState<boolean[][]>([]);
 
   const entry = mockData[index];
   const maskedSentence = entry.sentence.replace(
@@ -39,35 +39,58 @@ export default function GameDictation({ options }: Props) {
     "_____"
   );
 
+  // Initialize correctMatrix on first render
+  useEffect(() => {
+    const initialMatrix = mockData.map((entry) =>
+      Array(entry.word.length).fill(false)
+    );
+    setCorrectMatrix(initialMatrix);
+  }, []);
+
   useEffect(() => {
     function handleTyping(e: KeyboardEvent) {
       const typed = e.key;
       const isValid = /^[0-9a-zA-Z -]$/.test(typed);
       if (!isValid) return;
 
+      let updated = [...correctMatrix];
+      let currentCorrect = updated[index];
       let isTypo = true;
 
-      for (var i = 0; i < entry.word.length; i++) {
-        if (entry.word[i].toUpperCase() === typed.toUpperCase()) {
-          // if typed letter is the one from the word
+      for (let i = 0; i < entry.word.length; i++) {
+        if (
+          entry.word[i].toUpperCase() === typed.toUpperCase() &&
+          !currentCorrect[i] &&
+          (i === 0 || currentCorrect[i - 1])
+        ) {
+          currentCorrect[i] = true;
+          updated[index] = [...currentCorrect];
+          setCorrectMatrix(updated);
           play_typewriter_sound();
           isTypo = false;
-
-          // $spans[i].classList.remove("transparent");
-
-          // if ($spans[i].classList.contains("bg")) { // if it already has class with the bacground color then check the next one
-          //     continue;
-          // } else if ($spans[i].classList.contains("bg") === false && $spans[i - 1] === undefined || $spans[i - 1].classList.contains("bg") !== false) { // if it dont have class, if it is not first letter or if the letter before it dont have class (this is done to avoid marking the letters who are not in order for being checked, for example if you have two "A"s so to avoid marking both of them if the first one is at the index 0 and second at index 5 for example)
-          //     $spans[i].classList.add("bg");
-          //     break;
-          // }
+          break;
         }
+      }
+
+      if (isTypo) {
+        setErrors((prev) => prev + 1);
+        play_error_sound();
+      }
+
+      const isWordComplete = updated[index].every((val) => val);
+      if (isWordComplete) {
+        setScore((prev) => prev + 1);
+        setTimeout(() => {
+          if (index < mockData.length - 1) {
+            setIndex((prev) => prev + 1);
+          }
+        }, 400);
       }
     }
 
     window.addEventListener("keydown", handleTyping);
     return () => window.removeEventListener("keydown", handleTyping);
-  }, [index]);
+  }, [index, correctMatrix]);
 
   return (
     <div className="min-h-screen w-full bg-black text-white flex items-center justify-center relative font-audiowide">
@@ -104,7 +127,11 @@ export default function GameDictation({ options }: Props) {
           {entry.word.split("").map((letter, i) => (
             <span
               key={i}
-              className="text-transparent text-[60px] tracking-[1px] bg-[#ECF0F1]"
+              className={`text-[60px] tracking-[1px] ${
+                correctMatrix[index]?.[i]
+                  ? "text-black bg-[#04AF71]"
+                  : "text-transparent bg-[#ECF0F1]"
+              }`}
             >
               {letter}
             </span>
