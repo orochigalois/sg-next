@@ -14,10 +14,15 @@ export default function GamePage() {
     setStarted(true);
   };
 
+  const handleExit = () => {
+    setStarted(false);
+    setOptions(null);
+  };
+
   return (
     <>
       {started && options ? (
-        <GameDictation options={options} />
+        <GameDictation options={options} onExit={handleExit} />
       ) : (
         <GameStaging onStart={handleStart} />
       )}

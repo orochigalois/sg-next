@@ -35,6 +35,20 @@ export function play_error_sound() {
   }
 }
 
+export function pronounce(text: string, lang: string = "en-US") {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang;
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  // Optionally: stop any previous speech before speaking
+  window.speechSynthesis.cancel();
+
+  window.speechSynthesis.speak(utterance);
+}
+
 // FireworksEngine.js
 export function createFireworksEngine(
   audioPath = "/sound/__explosion_firework.mp3"

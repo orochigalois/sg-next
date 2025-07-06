@@ -3,10 +3,15 @@
 import { useEffect, useState } from "react";
 import { GameOptions } from "./GameStaging";
 import Image from "next/image";
-import { play_typewriter_sound, play_error_sound } from "@/lib/utils";
+import {
+  play_typewriter_sound,
+  play_error_sound,
+  pronounce,
+} from "@/lib/utils";
 
 interface Props {
   options: GameOptions;
+  onExit: () => void;
 }
 
 const mockData = [
@@ -26,7 +31,7 @@ const mockData = [
   },
 ];
 
-export default function GameDictation({ options }: Props) {
+export default function GameDictation({ options, onExit }: Props) {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [errors, setErrors] = useState(0);
@@ -93,6 +98,39 @@ export default function GameDictation({ options }: Props) {
     return () => window.removeEventListener("keydown", handleTyping);
   }, [index, correctMatrix]);
 
+  const handleControlClick = (action: string) => {
+    switch (action) {
+      case "RESTART":
+        // Reset game state
+        setIndex(0);
+        setScore(0);
+        setErrors(0);
+        setHintLeft(3);
+        const resetMatrix = mockData.map((entry) =>
+          Array(entry.word.length).fill(false)
+        );
+        setCorrectMatrix(resetMatrix);
+        break;
+      case "PRONOUNCE":
+        // Add pronounce functionality here if needed
+        pronounce(entry.word);
+        break;
+      case "HINT":
+        if (hintLeft > 0) {
+          setHintLeft((prev) => prev - 1);
+          console.log("Hint used");
+        } else {
+          play_error_sound();
+        }
+        break;
+      case "EXIT":
+        onExit();
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <div className="min-h-screen w-full bg-black text-white flex items-center justify-center relative font-audiowide">
       {/* Top-left: Controls */}
@@ -101,6 +139,7 @@ export default function GameDictation({ options }: Props) {
           <p
             key={label}
             className="cursor-pointer text-orange-400 hover:text-white hover:shadow-[0_0_20px_5px_rgba(255,255,255,0.7)] transition-all duration-300 ease-in-out"
+            onClick={() => handleControlClick(label)}
           >
             {label}
           </p>
