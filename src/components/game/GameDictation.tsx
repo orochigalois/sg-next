@@ -9,6 +9,8 @@ import {
   pronounce,
 } from "@/lib/utils";
 
+import { toast } from "sonner";
+
 interface Props {
   options: GameOptions;
   onExit: () => void;
@@ -51,7 +53,11 @@ export default function GameDictation({ options, onExit }: Props) {
       Array(entry.word.length).fill(false)
     );
     setCorrectMatrix(initialMatrix);
+    // options.sound && pronounce(entry.word);
   }, []);
+  useEffect(() => {
+    options.sound && pronounce(entry.word);
+  }, [index]);
 
   useEffect(() => {
     function handleTyping(e: KeyboardEvent) {
@@ -86,6 +92,7 @@ export default function GameDictation({ options, onExit }: Props) {
       const isWordComplete = updated[index].every((val) => val);
       if (isWordComplete) {
         setScore((prev) => prev + 1);
+        toast.success("Correct! Score +1!");
         setTimeout(() => {
           if (index < mockData.length - 1) {
             setIndex((prev) => prev + 1);
@@ -112,17 +119,44 @@ export default function GameDictation({ options, onExit }: Props) {
         setCorrectMatrix(resetMatrix);
         break;
       case "PRONOUNCE":
-        // Add pronounce functionality here if needed
         pronounce(entry.word);
         break;
       case "HINT":
         if (hintLeft > 0) {
-          setHintLeft((prev) => prev - 1);
-          console.log("Hint used");
+          const updated = [...correctMatrix];
+          const currentCorrect = [...updated[index]];
+          let revealed = false;
+
+          for (let i = 0; i < currentCorrect.length; i++) {
+            if (!currentCorrect[i] && (i === 0 || currentCorrect[i - 1])) {
+              currentCorrect[i] = true;
+              updated[index] = currentCorrect;
+              setCorrectMatrix(updated);
+              setHintLeft((prev) => prev - 1);
+              play_typewriter_sound();
+              toast.success("Left hints minus one!");
+              revealed = true;
+              break;
+            }
+          }
+
+          if (revealed) {
+            const isWordComplete = currentCorrect.every((val) => val);
+            if (isWordComplete) {
+              setScore((prev) => prev + 1);
+              setTimeout(() => {
+                if (index < mockData.length - 1) {
+                  setIndex((prev) => prev + 1);
+                }
+              }, 400);
+            }
+          }
         } else {
           play_error_sound();
+          toast.error("No more hints left!");
         }
         break;
+
       case "EXIT":
         onExit();
         break;
