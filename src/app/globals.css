@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -122,17 +123,26 @@
 }
 
 .font-audiowide {
-  font-family: 'Audiowide', cursive;
+  font-family: "Audiowide", cursive;
 }
 
 .font-nixie {
-  font-family: 'Nixie One', cursive;
+  font-family: "Nixie One", cursive;
 }
 
+.orbitron {
+  font-family: "Orbitron", sans-serif;
+}
 canvas {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 9999999;
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999999;
+}
+
+.text-shadow-glow:hover {
+  color: #fff;
+  text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff, 0 0 40px #f90,
+    0 0 70px #f90, 0 0 80px #f90, 0 0 100px #f90, 0 0 150px #f90;
 }

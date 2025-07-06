@@ -53,7 +53,6 @@ export default function GameDictation({ options, onExit }: Props) {
       Array(entry.word.length).fill(false)
     );
     setCorrectMatrix(initialMatrix);
-    // options.sound && pronounce(entry.word);
   }, []);
   useEffect(() => {
     options.sound && pronounce(entry.word);
@@ -166,13 +165,13 @@ export default function GameDictation({ options, onExit }: Props) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-black text-white flex items-center justify-center relative font-audiowide">
+    <div className="min-h-screen w-full bg-black text-white flex items-center justify-center relative">
       {/* Top-left: Controls */}
-      <div className="absolute left-6 top-6 space-y-3 text-sm font-audiowide">
+      <div className="absolute left-6 top-6 space-y-3 p-5 text-sm bg-black/70 z-[1001]">
         {["RESTART", "PRONOUNCE", "HINT", "EXIT"].map((label) => (
           <p
             key={label}
-            className="cursor-pointer text-orange-400 hover:text-white hover:shadow-[0_0_20px_5px_rgba(255,255,255,0.7)] transition-all duration-300 ease-in-out"
+            className="text-shadow-glow cursor-pointer text-orange-400 transition-all duration-100 ease-in-out orbitron text-2xl"
             onClick={() => handleControlClick(label)}
           >
             {label}
@@ -181,21 +180,20 @@ export default function GameDictation({ options, onExit }: Props) {
       </div>
 
       {/* Top-right: Score */}
-      <div className="absolute right-6 top-6 text-green-300 text-sm space-y-2 text-right">
+      <div className="absolute right-6 top-6 text-green-500 bg-black/70 z-[1001] p-5 space-y-3 text-right orbitron text-2xl">
         <p>
-          <span className="text-green-500">Score</span> {score}/
-          {mockData.length}
+          <span>Score</span> {score}/{mockData.length}
         </p>
         <p>
-          <span className="text-green-500">Error</span> {errors}
+          <span>Error</span> {errors}
         </p>
         <p>
-          <span className="text-green-500">Hint</span> {hintLeft}
+          <span>Hint</span> {hintLeft}
         </p>
       </div>
 
       {/* Game Center Content */}
-      <div className="text-center space-y-6">
+      <div className="text-center space-y-6 z-[1001] absolute">
         {/* Word Letter Boxes */}
         <div className="flex justify-center text-2xl">
           {entry.word.split("").map((letter, i) => (
@@ -214,27 +212,29 @@ export default function GameDictation({ options, onExit }: Props) {
 
         {/* Sentence with blank */}
         {options.sentence && (
-          <p className="text-white text-lg font-light">{maskedSentence}</p>
+          <p className="text-white bg-black/70 text-2xl font-light">
+            {maskedSentence}
+          </p>
         )}
 
         {/* Translation */}
         {options.translation && (
-          <p className="text-white text-base">{entry.translation}</p>
-        )}
-
-        {/* Picture */}
-        {options.picture && (
-          <div className="mt-4">
-            <Image
-              src={entry.image_url}
-              alt={entry.word}
-              width={160}
-              height={160}
-              className="rounded shadow"
-            />
-          </div>
+          <p className="text-white bg-black/70 text-2xl">{entry.translation}</p>
         )}
       </div>
+      {/* Picture */}
+      {options.picture && (
+        <div className="absolute inset-0 z-0">
+          <Image
+            src={entry.image_url}
+            alt="Background"
+            fill
+            sizes="100vw"
+            className="object-fill"
+            priority
+          />
+        </div>
+      )}
     </div>
   );
 }
