@@ -1,0 +1,25 @@
+"use client";
+
+import { useState } from "react";
+import GameStaging, { GameOptions } from "@/components/game/GameStaging";
+import GameDictation from "@/components/game/GameDictation";
+
+export default function GamePage() {
+  const [started, setStarted] = useState(false);
+  const [options, setOptions] = useState<GameOptions | null>(null);
+
+  const handleStart = (selectedOptions: GameOptions) => {
+    setOptions(selectedOptions);
+    setStarted(true);
+  };
+
+  return (
+    <>
+      {started && options ? (
+        <GameDictation options={options} />
+      ) : (
+        <GameStaging onStart={handleStart} />
+      )}
+    </>
+  );
+}

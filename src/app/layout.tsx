@@ -11,7 +11,8 @@ const orbitron = Orbitron({
 
 export const metadata: Metadata = {
   title: "SG-Next - Vocabulary Game App",
-  description: "A modern vocabulary learning game with book management and ranking system",
+  description:
+    "A modern vocabulary learning game with book management and ranking system",
 };
 
 export default function RootLayout({
@@ -21,7 +22,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${orbitron.variable} font-sans antialiased bg-white text-gray-900`}>
+      <body
+        className={`${orbitron.variable} font-sans antialiased bg-white text-gray-900`}
+      >
         <AuthProvider>
           {children}
           <Toaster />

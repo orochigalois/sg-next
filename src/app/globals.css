@@ -120,3 +120,11 @@
     @apply bg-background text-foreground;
   }
 }
+
+.font-audiowide {
+  font-family: 'Audiowide', cursive;
+}
+
+.font-nixie {
+  font-family: 'Nixie One', cursive;
+}
