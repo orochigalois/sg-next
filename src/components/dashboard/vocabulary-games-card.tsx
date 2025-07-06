@@ -1,8 +1,14 @@
-'use client';
+"use client";
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Gamepad2, PlayCircle } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Gamepad2, PlayCircle } from "lucide-react";
 
 export function VocabularyGamesCard() {
   return (
@@ -29,20 +35,15 @@ export function VocabularyGamesCard() {
               <div className="flex items-center justify-center space-x-3">
                 <PlayCircle className="h-8 w-8 text-purple-600" />
                 <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">Start Playing</div>
-                  <div className="text-sm text-gray-600">Challenge yourself now!</div>
+                  <div className="text-lg font-semibold text-gray-900">
+                    Start Playing
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Challenge yourself now!
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" size="sm" className="text-xs">
-              Quick Match
-            </Button>
-            <Button variant="outline" size="sm" className="text-xs">
-              Practice Mode
-            </Button>
           </div>
         </div>
       </CardContent>

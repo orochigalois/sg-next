@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 interface Props {
   onStart: (options: GameOptions) => void;
@@ -26,9 +26,16 @@ export default function GameStaging({ onStart }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-black text-green-300 font-audiowide space-y-6">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-black text-green-300 orbitron space-y-6">
       <div className="space-y-4 text-xl">
-        {(['sound', 'picture', 'sentence', 'translation'] as (keyof GameOptions)[]).map((opt) => (
+        {(
+          [
+            "sound",
+            "picture",
+            "sentence",
+            "translation",
+          ] as (keyof GameOptions)[]
+        ).map((opt) => (
           <label key={opt} className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -42,7 +49,7 @@ export default function GameStaging({ onStart }: Props) {
       </div>
 
       <button
-        className="mt-12 text-4xl text-orange-400 hover:text-orange-300 font-audiowide transition-all"
+        className="cursor-pointer mt-12 text-5xl text-orange-400 text-shadow-glow orbitron transition-all"
         onClick={() => onStart(options)}
       >
         START
