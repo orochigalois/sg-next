@@ -66,6 +66,20 @@ export default function GameDictation({
     "_".repeat(entry.word.length)
   );
 
+  const wordComplete = () => {
+    setScore((prev) => prev + 1);
+    toast.success("Correct! Score +1!");
+    setTimeout(() => {
+      if (index < data.length - 1) {
+        setIndex((prev) => prev + 1);
+      } else {
+        setIsComplete(true);
+        onFireworks();
+        toast.success("Game completed! 🎉");
+      }
+    }, 400);
+  };
+
   // Initialize correctMatrix on first render
   useEffect(() => {
     const initialMatrix = data.map((entry) =>
@@ -109,19 +123,7 @@ export default function GameDictation({
       }
 
       const isWordComplete = updated[index].every((val) => val);
-      if (isWordComplete) {
-        setScore((prev) => prev + 1);
-        toast.success("Correct! Score +1!");
-        setTimeout(() => {
-          if (index < data.length - 1) {
-            setIndex((prev) => prev + 1);
-          } else {
-            setIsComplete(true);
-            onFireworks();
-            toast.success("Game completed! 🎉");
-          }
-        }, 400);
-      }
+      isWordComplete && wordComplete();
     }
 
     window.addEventListener("keydown", handleTyping);
@@ -166,14 +168,7 @@ export default function GameDictation({
 
           if (revealed) {
             const isWordComplete = currentCorrect.every((val) => val);
-            if (isWordComplete) {
-              setScore((prev) => prev + 1);
-              setTimeout(() => {
-                if (index < data.length - 1) {
-                  setIndex((prev) => prev + 1);
-                }
-              }, 400);
-            }
+            isWordComplete && wordComplete();
           }
         } else {
           play_error_sound();

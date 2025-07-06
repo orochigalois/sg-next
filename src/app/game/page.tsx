@@ -5,6 +5,7 @@ import { parseVocabularyContent } from "@/lib/graphql/client";
 import GameStaging, { GameOptions } from "@/components/game/GameStaging";
 import GameDictation from "@/components/game/GameDictation";
 import FireworksLauncher from "@/components/game/FireworksLauncher";
+import { RouteGuard } from "@/components/auth/route-guard";
 
 export default function GamePage() {
   const [started, setStarted] = useState(false);
@@ -14,14 +15,14 @@ export default function GamePage() {
 
   useEffect(() => {
     // Load selected post data from localStorage
-    const savedData = localStorage.getItem('selectedGameData');
+    const savedData = localStorage.getItem("selectedGameData");
     if (savedData) {
       try {
         const post = JSON.parse(savedData);
         const vocabulary = parseVocabularyContent(post.content);
         setGameData(vocabulary);
       } catch (error) {
-        console.error('Failed to parse game data:', error);
+        console.error("Failed to parse game data:", error);
       }
     }
   }, []);
@@ -48,7 +49,7 @@ export default function GamePage() {
   };
 
   return (
-    <>
+    <RouteGuard>
       {showFireworks ? (
         <FireworksLauncher onStop={handleFireworksStop} />
       ) : started && options ? (
@@ -61,6 +62,6 @@ export default function GamePage() {
       ) : (
         <GameStaging onStart={handleStart} />
       )}
-    </>
+    </RouteGuard>
   );
 }

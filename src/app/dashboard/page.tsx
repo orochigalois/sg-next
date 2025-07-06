@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useAuth } from '@/contexts/auth-context';
-import { PostsProvider } from '@/contexts/posts-context';
-import { SelectedPostProvider } from '@/contexts/selected-post-context';
-import { RouteGuard } from '@/components/auth/route-guard';
-import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
-import { LogOut } from 'lucide-react';
-import { BookUploadCard } from '@/components/dashboard/book-upload-card';
-import { BooksLibraryCard } from '@/components/dashboard/books-library-card';
-import { LeaderboardCard } from '@/components/dashboard/leaderboard-card';
-import { VocabularyGamesCard } from '@/components/dashboard/vocabulary-games-card';
+import { useAuth } from "@/contexts/auth-context";
+import { PostsProvider } from "@/contexts/posts-context";
+import { SelectedPostProvider } from "@/contexts/selected-post-context";
+import { RouteGuard } from "@/components/auth/route-guard";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { LogOut } from "lucide-react";
+import { BookUploadCard } from "@/components/dashboard/book-upload-card";
+import { BooksLibraryCard } from "@/components/dashboard/books-library-card";
+import { LeaderboardCard } from "@/components/dashboard/leaderboard-card";
+import { VocabularyGamesCard } from "@/components/dashboard/vocabulary-games-card";
 
 export default function DashboardPage() {
   const { user, signOut } = useAuth();
@@ -18,9 +18,9 @@ export default function DashboardPage() {
   const handleLogout = async () => {
     try {
       await signOut();
-      toast.success('Logged out successfully');
+      toast.success("Logged out successfully");
     } catch {
-      toast.error('Failed to logout');
+      toast.error("Failed to logout");
     }
   };
 
@@ -28,42 +28,42 @@ export default function DashboardPage() {
     <RouteGuard>
       <PostsProvider>
         <SelectedPostProvider>
-        <div className="min-h-screen bg-gray-50">
-          {/* Header */}
-          <header className="bg-white shadow-sm border-b">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16">
-                <h1 className="text-2xl font-bold text-gray-900">
-                  SG-Next Dashboard
-                </h1>
-                <div className="flex items-center space-x-4">
-                  <span className="text-sm text-gray-600">
-                    Welcome, {user?.email}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleLogout}
-                    className="flex items-center space-x-2"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>Logout</span>
-                  </Button>
+          <div className="min-h-screen bg-gray-50">
+            {/* Header */}
+            <header className="bg-white shadow-sm border-b">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center h-16">
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    SG-Next Dashboard
+                  </h1>
+                  <div className="flex items-center space-x-4">
+                    <span className="text-sm text-gray-600">
+                      Welcome, {user?.email}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleLogout}
+                      className="flex items-center space-x-2"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Logout</span>
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </header>
+            </header>
 
-          {/* Main Content */}
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="grid grid-cols-1 gap-6">
-              <BookUploadCard />
-              <BooksLibraryCard />
-              <LeaderboardCard />
-              <VocabularyGamesCard />
-            </div>
-          </main>
-        </div>
+            {/* Main Content */}
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              <div className="grid grid-cols-1 gap-6">
+                <LeaderboardCard />
+                <BookUploadCard />
+                <BooksLibraryCard />
+                <VocabularyGamesCard />
+              </div>
+            </main>
+          </div>
         </SelectedPostProvider>
       </PostsProvider>
     </RouteGuard>

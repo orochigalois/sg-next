@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
+import { useRouter } from "next/navigation";
 interface Props {
   onStart: (options: GameOptions) => void;
 }
@@ -14,6 +14,7 @@ export interface GameOptions {
 }
 
 export default function GameStaging({ onStart }: Props) {
+  const router = useRouter();
   const [options, setOptions] = useState<GameOptions>({
     sound: true,
     picture: true,
@@ -23,6 +24,10 @@ export default function GameStaging({ onStart }: Props) {
 
   const toggleOption = (key: keyof GameOptions) => {
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+  const onBack = () => {
+    router.push("/dashboard");
+    console.log("Back button clicked");
   };
 
   return (
@@ -53,6 +58,12 @@ export default function GameStaging({ onStart }: Props) {
         onClick={() => onStart(options)}
       >
         START
+      </button>
+      <button
+        className="cursor-pointer text-4xl text-orange-400 text-shadow-glow orbitron transition-all"
+        onClick={() => onBack()}
+      >
+        BACK
       </button>
     </div>
   );
