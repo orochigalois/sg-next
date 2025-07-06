@@ -14,6 +14,7 @@ import { toast } from "sonner";
 interface Props {
   options: GameOptions;
   onExit: () => void;
+  onFireworks: () => void;
 }
 
 const mockData = [
@@ -33,9 +34,10 @@ const mockData = [
   },
 ];
 
-export default function GameDictation({ options, onExit }: Props) {
+export default function GameDictation({ options, onExit, onFireworks }: Props) {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
   const [errors, setErrors] = useState(0);
   const [hintLeft, setHintLeft] = useState(3);
   const [correctMatrix, setCorrectMatrix] = useState<boolean[][]>([]);
@@ -60,6 +62,7 @@ export default function GameDictation({ options, onExit }: Props) {
 
   useEffect(() => {
     function handleTyping(e: KeyboardEvent) {
+      if (isComplete) return;
       const typed = e.key;
       const isValid = /^[0-9a-zA-Z -]$/.test(typed);
       if (!isValid) return;
@@ -95,6 +98,10 @@ export default function GameDictation({ options, onExit }: Props) {
         setTimeout(() => {
           if (index < mockData.length - 1) {
             setIndex((prev) => prev + 1);
+          } else {
+            setIsComplete(true);
+            onFireworks();
+            toast.success("Game completed! 🎉");
           }
         }, 400);
       }
@@ -102,7 +109,7 @@ export default function GameDictation({ options, onExit }: Props) {
 
     window.addEventListener("keydown", handleTyping);
     return () => window.removeEventListener("keydown", handleTyping);
-  }, [index, correctMatrix]);
+  }, [index, isComplete, correctMatrix]);
 
   const handleControlClick = (action: string) => {
     switch (action) {
@@ -112,6 +119,7 @@ export default function GameDictation({ options, onExit }: Props) {
         setScore(0);
         setErrors(0);
         setHintLeft(3);
+        setIsComplete(false);
         const resetMatrix = mockData.map((entry) =>
           Array(entry.word.length).fill(false)
         );

@@ -8,6 +8,7 @@ import FireworksLauncher from "@/components/game/FireworksLauncher";
 export default function GamePage() {
   const [started, setStarted] = useState(false);
   const [options, setOptions] = useState<GameOptions | null>(null);
+  const [showFireworks, setShowFireworks] = useState(false);
 
   const handleStart = (selectedOptions: GameOptions) => {
     setOptions(selectedOptions);
@@ -19,10 +20,21 @@ export default function GamePage() {
     setOptions(null);
   };
 
+  const handleFireworks = () => {
+    setShowFireworks(true);
+    console.log("Fireworks triggered!");
+  };
+
   return (
     <>
-      {started && options ? (
-        <GameDictation options={options} onExit={handleExit} />
+      {showFireworks ? (
+        <FireworksLauncher />
+      ) : started && options ? (
+        <GameDictation
+          options={options}
+          onExit={handleExit}
+          onFireworks={handleFireworks}
+        />
       ) : (
         <GameStaging onStart={handleStart} />
       )}
