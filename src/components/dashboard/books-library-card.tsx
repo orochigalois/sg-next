@@ -20,8 +20,9 @@ import {
   RefreshCw,
   Trash,
 } from "lucide-react";
-import { usePosts } from "@/contexts/posts-context";
-import { useAuth } from "@/contexts/auth-context";
+import { usePosts } from '@/contexts/posts-context';
+import { useAuth } from '@/contexts/auth-context';
+import { useSelectedPost } from '@/contexts/selected-post-context';
 import { ImageSearchModal } from "./image-search-modal";
 import {
   parseVocabularyContent,
@@ -38,6 +39,7 @@ interface PostVocabularyState {
 export function BooksLibraryCard() {
   const { posts, loading, error, refreshPosts } = usePosts();
   const { session } = useAuth();
+  const { selectedPost, setSelectedPost } = useSelectedPost();
   useEffect(() => {
     if (!loading && posts.length > 0) {
       const updatedMap: PostVocabularyState = {};
@@ -107,8 +109,20 @@ export function BooksLibraryCard() {
       await deletePost(postId, token);
       refreshPosts();
       toast.success("Post deleted successfully!");
+      // Clear selection if the deleted post was selected
+      if (selectedPost?.id === postId) {
+        setSelectedPost(null);
+      }
     } catch (error) {
       toast.error("Failed to delete post");
+    }
+  };
+
+  const handlePostClick = (post: any) => {
+    if (selectedPost?.id === post.id) {
+      setSelectedPost(null); // Deselect if already selected
+    } else {
+      setSelectedPost(post); // Select new post
     }
   };
 
@@ -131,6 +145,11 @@ export function BooksLibraryCard() {
                 Browse and study your vocabulary books{" "}
                 {posts.length > 0 &&
                   `(${posts.length} book${posts.length === 1 ? "" : "s"})`}
+                {selectedPost && (
+                  <span className="block text-green-600 font-medium mt-1">
+                    ✓ Selected: {selectedPost.title}
+                  </span>
+                )}
               </CardDescription>
             </div>
           </div>
@@ -164,14 +183,22 @@ export function BooksLibraryCard() {
               return (
                 <div
                   key={post.id}
-                  className="relative space-y-4 border border-muted rounded-lg p-4"
+                  className={`relative space-y-4 border rounded-lg p-4 cursor-pointer transition-all duration-200 hover:shadow-md ${
+                    selectedPost?.id === post.id
+                      ? 'border-green-500 bg-green-50 shadow-lg'
+                      : 'border-muted hover:border-green-300'
+                  }`}
+                  onClick={() => handlePostClick(post)}
                 >
                   {/* Delete Button */}
                   <Button
                     variant="ghost"
                     size="icon"
                     className="absolute top-2 right-2"
-                    onClick={() => handleDeletePost(post.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeletePost(post.id);
+                    }}
                   >
                     <Trash className="h-4 w-4 text-destructive hover:text-destructive/80" />
                   </Button>

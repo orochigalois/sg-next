@@ -11,10 +11,20 @@ import {
 
 import { toast } from "sonner";
 
+interface GameData {
+  word: string;
+  sentence: string;
+  translation?: string;
+  word_in_native_language?: string;
+  sentence_in_native_language?: string;
+  image_url?: string;
+}
+
 interface Props {
   options: GameOptions;
   onExit: () => void;
   onFireworks: () => void;
+  gameData?: GameData[];
 }
 
 const mockData = [
@@ -34,7 +44,12 @@ const mockData = [
   },
 ];
 
-export default function GameDictation({ options, onExit, onFireworks }: Props) {
+export default function GameDictation({
+  options,
+  onExit,
+  onFireworks,
+  gameData,
+}: Props) {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -42,7 +57,9 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
   const [hintLeft, setHintLeft] = useState(3);
   const [correctMatrix, setCorrectMatrix] = useState<boolean[][]>([]);
 
-  const entry = mockData[index];
+  // Use gameData if provided, otherwise fallback to mockData
+  const data = gameData && gameData.length > 0 ? gameData : mockData;
+  const entry = data[index];
 
   const maskedSentence = entry.sentence.replace(
     new RegExp(entry.word, "gi"),
@@ -51,11 +68,11 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
 
   // Initialize correctMatrix on first render
   useEffect(() => {
-    const initialMatrix = mockData.map((entry) =>
+    const initialMatrix = data.map((entry) =>
       Array(entry.word.length).fill(false)
     );
     setCorrectMatrix(initialMatrix);
-  }, []);
+  }, [data]);
   useEffect(() => {
     options.sound && pronounce(entry.word);
   }, [index]);
@@ -96,7 +113,7 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
         setScore((prev) => prev + 1);
         toast.success("Correct! Score +1!");
         setTimeout(() => {
-          if (index < mockData.length - 1) {
+          if (index < data.length - 1) {
             setIndex((prev) => prev + 1);
           } else {
             setIsComplete(true);
@@ -120,7 +137,7 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
         setErrors(0);
         setHintLeft(3);
         setIsComplete(false);
-        const resetMatrix = mockData.map((entry) =>
+        const resetMatrix = data.map((entry) =>
           Array(entry.word.length).fill(false)
         );
         setCorrectMatrix(resetMatrix);
@@ -152,7 +169,7 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
             if (isWordComplete) {
               setScore((prev) => prev + 1);
               setTimeout(() => {
-                if (index < mockData.length - 1) {
+                if (index < data.length - 1) {
                   setIndex((prev) => prev + 1);
                 }
               }, 400);
@@ -171,6 +188,8 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
         break;
     }
   };
+  // Custom loader (bypasses domain check)
+  const unoptimizedLoader = ({ src }: { src: string }) => src;
 
   return (
     <div className="min-h-screen w-full bg-black text-white flex items-center justify-center relative">
@@ -190,7 +209,7 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
       {/* Top-right: Score */}
       <div className="absolute right-6 top-6 text-green-500 bg-black/70 z-[1001] p-5 space-y-3 text-right orbitron text-2xl">
         <p>
-          <span>Score</span> {score}/{mockData.length}
+          <span>Score</span> {score}/{data.length}
         </p>
         <p>
           <span>Error</span> {errors}
@@ -227,13 +246,17 @@ export default function GameDictation({ options, onExit, onFireworks }: Props) {
 
         {/* Translation */}
         {options.translation && (
-          <p className="text-white bg-black/70 text-2xl">{entry.translation}</p>
+          <p className="text-white bg-black/70 text-2xl">
+            {(entry as any).translation ||
+              (entry as any).word_in_native_language}
+          </p>
         )}
       </div>
       {/* Picture */}
-      {options.picture && (
+      {options.picture && entry.image_url && (
         <div className="absolute inset-0 z-0">
           <Image
+            loader={unoptimizedLoader}
             src={entry.image_url}
             alt="Background"
             fill

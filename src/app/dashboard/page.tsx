@@ -2,6 +2,7 @@
 
 import { useAuth } from '@/contexts/auth-context';
 import { PostsProvider } from '@/contexts/posts-context';
+import { SelectedPostProvider } from '@/contexts/selected-post-context';
 import { RouteGuard } from '@/components/auth/route-guard';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -26,6 +27,7 @@ export default function DashboardPage() {
   return (
     <RouteGuard>
       <PostsProvider>
+        <SelectedPostProvider>
         <div className="min-h-screen bg-gray-50">
           {/* Header */}
           <header className="bg-white shadow-sm border-b">
@@ -62,6 +64,7 @@ export default function DashboardPage() {
             </div>
           </main>
         </div>
+        </SelectedPostProvider>
       </PostsProvider>
     </RouteGuard>
   );
