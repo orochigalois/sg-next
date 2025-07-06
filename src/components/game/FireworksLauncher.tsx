@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createFireworksEngine } from "@/lib/utils";
 
-export default function FireworksLauncher() {
+export default function FireworksLauncher({ onStop }) {
   const engineRef = useRef<ReturnType<typeof createFireworksEngine> | null>(
     null
   );
@@ -35,7 +35,8 @@ export default function FireworksLauncher() {
     setTimeout(() => {
       clearInterval(interval);
       engine.stop();
-    }, 100000); // stop after 10 seconds
+      onStop();
+    }, 20000); // stop after 20 seconds
   };
 
   return <></>;

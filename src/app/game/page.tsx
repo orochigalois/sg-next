@@ -25,10 +25,16 @@ export default function GamePage() {
     console.log("Fireworks triggered!");
   };
 
+  const handleFireworksStop = () => {
+    setShowFireworks(false);
+    setStarted(false);
+    setOptions(null);
+  };
+
   return (
     <>
       {showFireworks ? (
-        <FireworksLauncher />
+        <FireworksLauncher onStop={handleFireworksStop} />
       ) : started && options ? (
         <GameDictation
           options={options}

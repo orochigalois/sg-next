@@ -249,9 +249,5 @@ export function createFireworksEngine(
     mousePos.y = e.clientY;
   });
 
-  window.addEventListener("mousedown", () => {
-    stop();
-  });
-
   return { start, stop, launch };
 }
