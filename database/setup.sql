@@ -13,13 +13,7 @@ CREATE TABLE IF NOT EXISTS players (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   logo_url TEXT,
-  sg_word_or_sentence TEXT NOT NULL DEFAULT 'word',
-  sg_current_sentence_post_id_for_REST_API UUID REFERENCES posts(id),
-  sg_current_word_post_id_for_REST_API UUID REFERENCES posts(id),
   sg_your_native_language TEXT NOT NULL DEFAULT 'zh',
-  sg_tts TEXT NOT NULL DEFAULT 'google',
-  sg_current_post UUID REFERENCES posts(id),
-  sg_user_token TEXT,
   score INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
