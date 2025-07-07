@@ -44,17 +44,45 @@ export function LeaderboardCard() {
       {isOpen && (
         <CardContent>
           <div className="space-y-3">
+            <div className="flex items-center justify-between p-3 rounded-lg border">
+              <div className="flex items-center space-x-3">
+                <div className="p-1 bg-yellow-500 rounded-full">
+                  <Star className="h-4 w-4 text-white" />
+                </div>
+                <div>
+                  <div className="font-medium">Grace</div>
+                  <div className="text-sm text-gray-600">
+                    Score: 3220 points
+                  </div>
+                </div>
+              </div>
+              <div className="text-2xl font-bold"># 1</div>
+            </div>
+            <div className="flex items-center justify-between p-3 rounded-lg border">
+              <div className="flex items-center space-x-3">
+                <div className="p-1 bg-yellow-500 rounded-full">
+                  <Star className="h-4 w-4 text-white" />
+                </div>
+                <div>
+                  <div className="font-medium">David</div>
+                  <div className="text-sm text-gray-600">
+                    Score: 3120 points
+                  </div>
+                </div>
+              </div>
+              <div className="text-2xl font-bold"># 2</div>
+            </div>
             <div className="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border">
               <div className="flex items-center space-x-3">
                 <div className="p-1 bg-yellow-500 rounded-full">
                   <Star className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <div className="font-medium">Your Rank</div>
-                  <div className="text-sm text-gray-600">Score: 0 points</div>
+                  <div className="font-medium">Alex</div>
+                  <div className="text-sm text-gray-600">Score: 220 points</div>
                 </div>
               </div>
-              <div className="text-2xl font-bold text-yellow-600">#--</div>
+              <div className="text-2xl font-bold text-yellow-600"># 3</div>
             </div>
           </div>
         </CardContent>
