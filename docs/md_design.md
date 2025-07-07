@@ -215,3 +215,7 @@ DELIVERABLE: we can query / update any player's score in player table, show me h
 Complete game score Leaderboard feature
 
 - after a user finish all words (e.g. after call onFireworks();),
+
+## 8.
+
+add Unit Tests for current projects — with good coverage, using Jest + React Testing Library, please run the test after adding them, until all of them pass
