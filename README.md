@@ -1,16 +1,6 @@
-# SG-Next GraphQL API
+# SG-Next
 
-A powerful NextJS + GraphQL + Supabase backend solution with authentication, post management, and file upload capabilities.
-
-## Features
-
-- 🚀 **GraphQL API** with Apollo Server
-- 🔐 **Authentication** with Supabase Auth
-- 📁 **File Upload** to Supabase Storage
-- 🛡️ **Row Level Security (RLS)** for data protection
-- ✅ **Type Safety** with TypeScript
-- 🧪 **API Testing** with automated test suite
-- 📚 **Complete Documentation** for frontend integration
+A game for practicing and improving your vocabulary, built on NextJS + GraphQL + Supabase backend solution with authentication
 
 ## Tech Stack
 
@@ -47,19 +37,13 @@ JWT_SECRET=your_jwt_secret
 2. Go to the SQL Editor in your Supabase dashboard
 3. Run the SQL script from `database/setup.sql`
 
-### 4. Start the Server
+### 4. Start
 
 ```bash
 npm run dev
 ```
 
 The server will start at `http://localhost:3000`
-
-### 5. Test the API
-
-```bash
-npm run test-api
-```
 
 ## API Endpoints
 
@@ -72,41 +56,6 @@ npm run test-api
 ### GraphQL Endpoint
 
 - `POST /api/graphql` - Main GraphQL endpoint
-
-## Key Features
-
-### Authentication
-
-All protected endpoints require JWT tokens from Supabase authentication.
-
-### Post Management
-
-- Create, read, update, delete posts
-- User-scoped access with RLS
-- Automatic timestamps
-
-### File Upload
-
-- Secure logo uploads to Supabase Storage
-- File type and size validation
-- Automatic file naming
-
-### Security
-
-- Row Level Security (RLS)
-- JWT token validation
-- User data isolation
-- File upload restrictions
-
-## Documentation
-
-See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for:
-
-- Complete API reference
-- GraphQL schema
-- Request/response examples
-- Frontend integration guides
-- Testing instructions
 
 ## Project Structure
 
@@ -133,10 +82,6 @@ npm run test-api
 ```
 
 This tests all endpoints and ensures the API is working correctly.
-
-## Frontend Integration
-
-The API is designed to work seamlessly with React/Next.js frontends using Apollo Client. See the documentation for setup examples and usage patterns.
 
 ## TODO
 
