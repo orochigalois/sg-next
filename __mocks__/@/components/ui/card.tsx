@@ -1,0 +1,21 @@
+import React from 'react';
+
+export const Card = ({ children, className, ...props }: any) => (
+  <div className={className} {...props}>{children}</div>
+);
+
+export const CardHeader = ({ children, className, ...props }: any) => (
+  <div className={className} {...props}>{children}</div>
+);
+
+export const CardContent = ({ children, className, ...props }: any) => (
+  <div className={className} {...props}>{children}</div>
+);
+
+export const CardTitle = ({ children, className, ...props }: any) => (
+  <h3 className={className} {...props}>{children}</h3>
+);
+
+export const CardDescription = ({ children, className, ...props }: any) => (
+  <p className={className} {...props}>{children}</p>
+);

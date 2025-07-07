@@ -40,7 +40,7 @@ export default function FireworksLauncher({ onStop }: Props) {
       clearInterval(interval);
       engine.stop();
       onStop();
-    }, 10000); // stop after 20 seconds
+    }, 20000); // stop after 20 seconds
   };
 
   return <></>;
