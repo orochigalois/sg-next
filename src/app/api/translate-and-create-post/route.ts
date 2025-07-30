@@ -13,11 +13,11 @@ interface ParsedRecord {
   sentence: string;
 }
 
-// 🔍 Google Custom Search config
+// Google Custom Search config
 const GOOGLE_API_KEY = "AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors";
 const CUSTOM_SEARCH_CX = "005357025438319005378:47442hllu9g";
 
-// 🔍 Fetch image from Google Custom Search
+// Fetch image from Google Custom Search
 async function fetchImageUrl(word: string): Promise<string | null> {
   const url = `https://www.googleapis.com/customsearch/v1?start=1&num=1&key=${GOOGLE_API_KEY}&cx=${CUSTOM_SEARCH_CX}&searchType=image&imgSize=large&q=${encodeURIComponent(
     word
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
       translateText(sentences),
     ]);
 
-    // 👇 Fetch images in parallel
+    // Fetch images in parallel
     const imageUrls = await Promise.all(words.map(fetchImageUrl));
 
     const content = records.map((record, index) => ({

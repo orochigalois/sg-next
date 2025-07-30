@@ -119,7 +119,8 @@ export function BooksLibraryCard() {
   };
 
   const handlePostClick = (post: any) => {
-    setSelectedPost((prev) => (prev?.id === post.id ? null : post));
+    // setSelectedPost((prev) => (prev?.id === post.id ? null : post));
+    setSelectedPost(post);
   };
 
   return (
