@@ -14,12 +14,12 @@ interface ParsedRecord {
 }
 
 // Google Custom Search config
-const GOOGLE_API_KEY = "AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors";
-const CUSTOM_SEARCH_CX = "005357025438319005378:47442hllu9g";
+const google_api_key = process.env.GOOGLE_API_KEY;
+const custom_search_cx = process.env.CUSTOM_SEARCH_CX;
 
 // Fetch image from Google Custom Search
 async function fetchImageUrl(word: string): Promise<string | null> {
-  const url = `https://www.googleapis.com/customsearch/v1?start=1&num=1&key=${GOOGLE_API_KEY}&cx=${CUSTOM_SEARCH_CX}&searchType=image&imgSize=large&q=${encodeURIComponent(
+  const url = `https://www.googleapis.com/customsearch/v1?start=1&num=1&key=${google_api_key}&cx=${custom_search_cx}&searchType=image&imgSize=large&q=${encodeURIComponent(
     word
   )}`;
 

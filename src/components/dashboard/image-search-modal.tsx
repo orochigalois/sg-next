@@ -11,8 +11,8 @@ interface ImageSearchModalProps {
   onSelectImage: (url: string) => void;
 }
 
-const GOOGLE_API_KEY = "AIzaSyDhSPErqY29GpIKJaydpbzPmszuequWors";
-const CUSTOM_SEARCH_CX = "005357025438319005378:47442hllu9g";
+const google_api_key = process.env.GOOGLE_API_KEY;
+const custom_search_cx = process.env.CUSTOM_SEARCH_CX;
 
 export function ImageSearchModal({
   visible,
@@ -34,7 +34,7 @@ export function ImageSearchModal({
     setLoading(true);
     try {
       const response = await fetch(
-        `https://www.googleapis.com/customsearch/v1?start=${start}&num=9&key=${GOOGLE_API_KEY}&cx=${CUSTOM_SEARCH_CX}&searchType=image&imgSize=large&q=${query}`
+        `https://www.googleapis.com/customsearch/v1?start=${start}&num=9&key=${google_api_key}&cx=${custom_search_cx}&searchType=image&imgSize=large&q=${query}`
       );
       const data = await response.json();
       setImages(data.items.map((item: any) => item.link));
